@@ -3,3 +3,4 @@ pandas
 plotly
 jupyterlab
 huggingface_hub
+pyvis

@@ -15,8 +15,10 @@ Students go from an empty file to a deployed, interactive dashboard with charts,
 | `05_deploy.ipynb` | Sharing on the local network and on Hugging Face Spaces |
 | `slides_hub.html` | Slides for the follow-up module "Deploy from code" (same keys as `slides.html`) |
 | `06_hugging_face_hub.ipynb` | Follow-up module: deploying to the Hugging Face Hub from Python, and to Streamlit Community Cloud through GitHub |
+| `07_network_graphs.ipynb` | Follow-up module: an interactive network graph with pyvis, controlled by Streamlit widgets |
 | `cheatsheet.md` | One-page reference for students to keep |
 | `fake_data.py` | Creates the artificial sales data and the pretend model |
+| `fake_network.py` | Creates the artificial network data for notebook 7: flavours, and how often two flavours are ordered together |
 | `requirements.txt` | Packages to install |
 | `.streamlit/config.toml` | Makes the app refresh by itself when `app.py` is saved |
 
@@ -61,6 +63,26 @@ What is different in this notebook:
 - Step 8 creates a small public dataset, `ice-cream-sales`, in each student's account.
 - Step 9 deploys the same app to **Streamlit Community Cloud**, which is also free and runs the app on a server. The files go into a public GitHub repository, either by upload in the browser or with git, and the deployment itself is a few clicks at share.streamlit.io.
 - The notebook creates three folders: `space_static`, `space_docker` and `streamlit_cloud`. All are in `.gitignore`.
+
+## Follow-up module: network graphs (35 minutes)
+
+`07_network_graphs.ipynb` is a second separate block, with no slides. It does not depend on notebooks 5 and 6. Students need notebooks 1 to 3: widgets, filtering a DataFrame, the sidebar and columns.
+
+| Start | Block | Minutes | Material |
+|---|---|---|---|
+| 0:00 | Nodes and edges, and a look at the data | 5 | Introduction and Step 0 |
+| 0:05 | A first network by hand | 5 | Step 1 |
+| 0:10 | The network from two DataFrames | 6 | Step 2 |
+| 0:16 | Colours and filters | 7 | Step 3 |
+| 0:23 | Focus on one flavour | 6 | Step 4 |
+| 0:29 | Exercise and recap | 6 | Your turn |
+
+What is different in this notebook:
+
+- The app is saved as `network_app.py`, not `app.py`, so the dashboard from the main lesson is not overwritten. Students stop the old app and run `streamlit run network_app.py`.
+- [pyvis](https://pyvis.readthedocs.io) writes the network as an HTML page, and `st.iframe` shows that page inside the app. The page downloads its JavaScript library from the internet, so the browser must be online. Without internet, change `cdn_resources="remote"` to `"in_line"` in the code cells.
+- `st.iframe` is a recent Streamlit function. The notebook was written and tested with Streamlit 1.67 and pyvis 0.3.2. On an older Streamlit without it, `streamlit.components.v1.html(html, height=585)` does the same job.
+- Data comes from `fake_network.py`, not `fake_data.py`.
 
 ## Setup (students, before or at the start of class)
 
@@ -115,7 +137,7 @@ During the hands-on blocks, keep the matching notebook slide (9 to 13) on the pr
 - For notebook 6, deploy once yourself and click through the live app, including the *Download as CSV* button in the Data tab. The browser version of the dashboard was tested locally, but not on Hugging Face and not that button.
 - Notebook 6 pins stlite to version 1.13.0 in `index.html`. If the page stops loading some day, look for a newer version at [github.com/whitphx/stlite](https://github.com/whitphx/stlite).
 - Step 9 of notebook 6 was written from the Streamlit and GitHub documentation and not deployed. Walk through the click path once; both websites rename buttons now and then.
-- When you hand the folder to students, leave out `.venv`, `__pycache__`, `app.py`, `space_static`, `space_docker` and `streamlit_cloud`.
+- When you hand the folder to students, leave out `.venv`, `__pycache__`, `app.py`, `network_app.py`, `space_static`, `space_docker` and `streamlit_cloud`.
 - The slides load their fonts from Google Fonts. Without internet they fall back to Arial and still work.
 
 ## Common problems
@@ -130,6 +152,9 @@ During the hands-on blocks, keep the matching notebook slide (9 to 13) on the pr
 | A red error box in the app | Read the last line of the message; it is a normal Python error. Running the next notebook cell always restores a working app |
 | Notebook 6: `No module named 'huggingface_hub'` | The environment was set up before this module was added. Run `pip install -r requirements.txt` again and restart the kernel |
 | Notebook 6: an error about a paid plan when creating the Space | The student set `SDK = "docker"` on a free account. Set it back to `"static"` and run from Step 2 |
+| Notebook 7: `No module named 'pyvis'` | The environment was set up before this module was added. Run `pip install -r requirements.txt` again and restart the app |
+| Notebook 7: a white box with no network in it | The browser cannot download the drawing library. Check the internet connection, or use `cdn_resources="in_line"` |
+| Notebook 7: `AssertionError: non existent node` | An edge names a node that was not added. Add all nodes first, and filter the edges so both ends are still there |
 
 ## About the data
 

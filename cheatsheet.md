@@ -125,6 +125,23 @@ prediction = model.predict([[temperature]])[0]             # 2. call the model
 st.metric("Predicted sales", f"{prediction:,.0f}")         # 3. show the answer
 ```
 
+## Draw a network
+
+```python
+from pyvis.network import Network
+
+net = Network(height="560px", width="100%", cdn_resources="remote")   # "in_line" works offline
+
+for row in nodes.itertuples():                       # all nodes first
+    net.add_node(row.name, size=20, color="#257de0", title="Text on hover")
+for row in edges.itertuples():                       # then the edges
+    net.add_edge(row.a, row.b, width=3, title="Text on hover")
+
+st.iframe(net.generate_html(), height=585)           # the network is a small web page
+```
+
+Filter the DataFrames with widgets **before** the loops. Clicks inside the network do not come back to Python.
+
 ## Share
 
 | Where | How |
@@ -163,5 +180,6 @@ Data works the same way: `repo_type="dataset"`, then `pd.read_csv("hf://datasets
 
 - Documentation: https://docs.streamlit.io
 - Hugging Face Hub from Python: https://huggingface.co/docs/huggingface_hub
+- pyvis: https://pyvis.readthedocs.io
 - All functions on one page: https://docs.streamlit.io/develop/quick-reference/cheat-sheet
 - Example apps: https://streamlit.io/gallery
