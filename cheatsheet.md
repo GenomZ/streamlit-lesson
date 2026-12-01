@@ -133,8 +133,35 @@ st.metric("Predicted sales", f"{prediction:,.0f}")         # 3. show the answer
 | Hugging Face Spaces | new Space → Docker → Streamlit template; put your code in `src/streamlit_app.py`, your packages in `requirements.txt` |
 | Streamlit Community Cloud | push to GitHub, then deploy at share.streamlit.io |
 
+## Deploy from code
+
+```python
+from huggingface_hub import HfApi, login
+
+login()                                    # once per computer
+api = HfApi()
+repo_id = api.whoami()["name"] + "/my-dashboard"
+
+api.create_repo(repo_id, repo_type="space", space_sdk="static", exist_ok=True)   # once
+api.upload_folder(repo_id=repo_id, repo_type="space", folder_path="space_static",
+                  commit_message="What changed")                                 # every update
+
+api.get_space_runtime(repo_id).stage       # "RUNNING" when it is online
+api.space_info(repo_id).host               # the direct link
+```
+
+| Kind of Space | In `README.md` | Folder needs | Price |
+|---|---|---|---|
+| Static (runs in the browser) | `sdk: static` | `index.html` that loads stlite, your `.py` files | free |
+| Docker (runs on a server) | `sdk: docker` | `Dockerfile`, `requirements.txt`, your `.py` files | PRO account |
+
+Data works the same way: `repo_type="dataset"`, then `pd.read_csv("hf://datasets/USER/NAME/file.csv")`.
+
+**Streamlit Community Cloud** (free, runs on a server): put `streamlit_app.py`, your other `.py` files and `requirements.txt` in a public GitHub repository. At share.streamlit.io click **Create app** and pick the repository, the branch and the file. Every change on GitHub updates the app. Secrets go into the app's settings; read them with `st.secrets["NAME"]`.
+
 ## More
 
 - Documentation: https://docs.streamlit.io
+- Hugging Face Hub from Python: https://huggingface.co/docs/huggingface_hub
 - All functions on one page: https://docs.streamlit.io/develop/quick-reference/cheat-sheet
 - Example apps: https://streamlit.io/gallery

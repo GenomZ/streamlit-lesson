@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy from code · Hugging Face Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  /* Palette: navy #14203A, paper #FAF7F2, sand #F1ECE3, accent #C2410C, accent on dark #FFB37A */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0B1222; overflow: hidden; }
+  body { font-family: 'Inter', Arial, sans-serif; color: #14203A; }
+
+  /* Each slide is a fixed 1920 x 1080 canvas, scaled to fit the window. */
+  section {
+    position: absolute; left: 50%; top: 50%;
+    width: 1920px; height: 1080px;
+    transform: translate(-50%, -50%) scale(var(--scale, 1));
+    padding: 128px 128px 160px;
+    display: none; flex-direction: column; gap: 40px;
+    background: #FAF7F2; overflow: hidden;
+  }
+  section.active { display: flex; }
+  .tint { background: #F1ECE3; }
+  .dark { background: #14203A; color: #F4F1EA; }
+  .accent { background: #C2410C; color: #FFF8F0; }
+  .cover { padding: 128px; }
+
+  .page { position: absolute; right: 128px; bottom: 64px; font-size: 24px; color: #6B7280; }
+  .dark .page { color: #C3CBDD; }
+  .accent .page { color: #FFF8F0; }
+
+  h1, h2, h3 { font-family: 'Space Grotesk', Arial, sans-serif; }
+  h1 { font-size: 112px; font-weight: 700; line-height: 1.05; letter-spacing: -2px; }
+  h2 { font-size: 64px; font-weight: 600; line-height: 1.1; letter-spacing: -1px; }
+  h3 { font-size: 44px; font-weight: 600; line-height: 1.15; }
+  .eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #C2410C; }
+  .dark .eyebrow { color: #FFB37A; }
+  .accent .eyebrow { color: #FFF8F0; }
+  .lead { font-size: 44px; line-height: 1.25; }
+  .body { font-size: 32px; line-height: 1.4; color: #4A5263; }
+  .dark .body { color: #C3CBDD; }
+  .small { font-size: 24px; line-height: 1.4; color: #4A5263; }
+  .dark .small { color: #C3CBDD; }
+  .spacer { flex: 1; }
+  a { color: inherit; }
+
+  .list { font-size: 32px; line-height: 1.35; color: #4A5263; padding-left: 36px; }
+  .list li { margin-bottom: 20px; }
+  .dark .list { color: #C3CBDD; }
+
+  .cards { display: flex; gap: 32px; }
+  .card {
+    flex: 1 1 0; min-width: 0; background: #FFFDF9; border: 1px solid #E2DBCF; border-radius: 16px;
+    padding: 40px; display: flex; flex-direction: column; gap: 20px;
+  }
+  .steps .card { padding: 32px; }
+  .steps .wide { flex-grow: 1.3; }
+  .number { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 64px; font-weight: 700; line-height: 1; color: #C2410C; }
+  .accent .number { color: #FFF8F0; }
+
+  pre, code { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+  pre.code {
+    background: #0F1830; color: #E8ECF5; border-radius: 16px; padding: 36px 40px;
+    font-size: 28px; line-height: 1.6; white-space: pre;
+  }
+  pre.tree { font-size: 26px; line-height: 1.5; }
+  ol.list { padding-left: 44px; }
+  code.inline { white-space: nowrap; }
+  .dim { color: #8FA0C2; }
+  .hot { color: #FFB37A; }
+  code.inline { font-size: 0.9em; background: #ECE5D8; border-radius: 8px; padding: 2px 10px; color: #14203A; }
+
+  .columns { display: flex; gap: 64px; }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+  .col-code { width: 900px; display: flex; flex-direction: column; gap: 28px; }
+  .flow { display: flex; gap: 24px; align-items: center; }
+  .arrow { width: 72px; height: 36px; flex: none; fill: #C2410C; }
+  .shot { width: 1040px; height: 585px; border: 1px solid #E2DBCF; border-radius: 12px; background: #fff; display: block; }
+  .rule-row { display: flex; gap: 40px; align-items: baseline; }
+  .rule-text { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 44px; font-weight: 600; line-height: 1.2; }
+  .turn { font-size: 32px; line-height: 1.4; color: #14203A; }
+  .turn b { color: #C2410C; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 28px; }
+  th, td { text-align: left; padding: 13px 20px; border-bottom: 1px solid #E2DBCF; }
+  th { background: #F1ECE3; font-weight: 600; }
+  tr.break td { background: #F1ECE3; color: #4A5263; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .hint { position: fixed; left: 16px; bottom: 12px; font: 14px Arial, sans-serif; color: #7E8AA5; }
+
+  @media print {
+    @page { size: 1920px 1080px; margin: 0; }
+    html, body { height: auto; overflow: visible; background: none; }
+    section { position: relative; left: 0; top: 0; transform: none; display: flex; page-break-after: always; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="dark cover">
+  <p class="eyebrow">Streamlit for Data Scientists · follow-up module</p>
+  <div class="spacer"></div>
+  <h1>Deploy from code</h1>
+  <p class="lead">Your app on the Hugging Face Hub and on Streamlit Community Cloud</p>
+  <p class="body">1 notebook · about 55 minutes · free accounts are enough</p>
+</section>
+
+<!-- 2 -->
+<section>
+  <p class="eyebrow">Overview</p>
+  <h2>Plan for this module · notebook 6</h2>
+  <table>
+    <tr><th style="width:16%">Start</th><th>Block</th><th class="num" style="width:18%">Minutes</th></tr>
+    <tr><td>0:00</td><td>The Hub, and two kinds of Space</td><td class="num">8</td></tr>
+    <tr><td>0:08</td><td>Log in and build the folder · Steps 0 to 3</td><td class="num">10</td></tr>
+    <tr><td>0:18</td><td>Create, upload, watch it start · Steps 4 to 6</td><td class="num">7</td></tr>
+    <tr><td>0:25</td><td>Update with one cell, and your turn · Step 7</td><td class="num">10</td></tr>
+    <tr><td>0:35</td><td>Data on the Hub · Step 8</td><td class="num">5</td></tr>
+    <tr><td>0:40</td><td>Streamlit Community Cloud · Step 9</td><td class="num">12</td></tr>
+    <tr><td>0:52</td><td>Wrap-up</td><td class="num">3</td></tr>
+  </table>
+</section>
+
+<!-- 3 -->
+<section class="tint">
+  <p class="eyebrow">Why</p>
+  <h2>Last time you clicked. Today you write it down.</h2>
+  <div class="spacer"></div>
+  <div class="cards">
+    <div class="card">
+      <h3>Clicking · notebook 5</h3>
+      <ul class="list">
+        <li>Fine for the first time</li>
+        <li>Every update is the same clicks again</li>
+        <li>Nobody else can repeat what you did</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Code · today</h3>
+      <ul class="list">
+        <li>An update is one cell</li>
+        <li>The steps are written down and can be shared</li>
+        <li>The same calls upload data and models</li>
+      </ul>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</section>
+
+<!-- 4 -->
+<section>
+  <p class="eyebrow">Concept</p>
+  <h2>What the Hub stores</h2>
+  <div class="spacer"></div>
+  <div class="cards">
+    <div class="card"><h3>Models</h3><p class="body">The files of a trained model.</p><p class="small" style="font-size:21px"><code>huggingface.co/USER/NAME</code></p></div>
+    <div class="card"><h3>Datasets</h3><p class="body">Data files, with a table viewer.</p><p class="small" style="font-size:21px"><code>huggingface.co/datasets/USER/NAME</code></p></div>
+    <div class="card"><h3>Spaces</h3><p class="body">Apps, like your dashboard.</p><p class="small" style="font-size:21px"><code>huggingface.co/spaces/USER/NAME</code></p></div>
+  </div>
+  <div class="spacer"></div>
+  <p class="lead">All three are folders of files with a history.<br>Deploying means uploading files.</p>
+</section>
+
+<!-- 5 -->
+<section>
+  <p class="eyebrow">Concept</p>
+  <h2>Three homes for your app</h2>
+  <table>
+    <tr><th style="width:22%"></th><th style="width:26%">Static Space</th><th style="width:26%">Docker Space</th><th>Community Cloud</th></tr>
+    <tr><td><b>Run by</b></td><td>Hugging Face</td><td>Hugging Face</td><td>Streamlit</td></tr>
+    <tr><td><b>Price</b></td><td>Free</td><td>Paid PRO account</td><td>Free</td></tr>
+    <tr><td><b>Your Python runs</b></td><td>In the visitor's browser</td><td>On a server</td><td>On a server</td></tr>
+    <tr><td><b>Files travel by</b></td><td><code>huggingface_hub</code></td><td><code>huggingface_hub</code></td><td>GitHub</td></tr>
+    <tr><td><b>First visit</b></td><td>About half a minute</td><td>Fast</td><td>Fast</td></tr>
+    <tr><td><b>Secrets</b></td><td>Not possible</td><td>Possible</td><td>Possible</td></tr>
+  </table>
+  <div class="spacer"></div>
+  <p class="body">Hugging Face now lets only paid accounts create Spaces that run on its servers. That includes the Docker Space from notebook 5. Today we take both free routes.</p>
+</section>
+
+<!-- 6 -->
+<section class="tint" style="gap:32px">
+  <p class="eyebrow">Concept</p>
+  <h2>How the free route works</h2>
+  <div class="spacer"></div>
+  <div class="flow" style="align-items:stretch">
+    <div class="card"><p class="number">1</p><h3>Someone opens your Space</h3><p class="body">The Hub sends a web page and your Python files.</p></div>
+    <svg class="arrow" style="align-self:center" viewBox="0 0 72 36" aria-hidden="true"><path d="M0 11h44V0l28 18-28 18V25H0z"/></svg>
+    <div class="card"><p class="number">2</p><h3>The browser downloads Python</h3><p class="body">stlite is Streamlit built to run inside a browser.</p></div>
+    <svg class="arrow" style="align-self:center" viewBox="0 0 72 36" aria-hidden="true"><path d="M0 11h44V0l28 18-28 18V25H0z"/></svg>
+    <div class="card"><p class="number">3</p><h3>Your app runs in their tab</h3><p class="body">No server is involved after the download.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <p class="body">Your <code class="inline">app.py</code> does not change. The page that starts it is <code class="inline">index.html</code>.</p>
+</section>
+
+<!-- 7 -->
+<section>
+  <p class="eyebrow">Notebook 6 · Step 3</p>
+  <h2>What you upload</h2>
+  <div class="columns">
+    <div class="col">
+      <h3>Free: static</h3>
+<pre class="code tree">space_static/
+├── README.md          <span class="dim">sdk: static</span>
+├── <span class="hot">index.html</span>         <span class="dim">loads stlite</span>
+└── src/
+    ├── streamlit_app.py
+    └── fake_data.py</pre>
+    </div>
+    <div class="col">
+      <h3>PRO: Docker</h3>
+<pre class="code tree">space_docker/
+├── README.md          <span class="dim">sdk: docker</span>
+├── <span class="hot">Dockerfile</span>         <span class="dim">server recipe</span>
+├── <span class="hot">requirements.txt</span>   <span class="dim">packages</span>
+└── src/
+    ├── streamlit_app.py
+    └── fake_data.py</pre>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <p class="body">The <code class="inline">src</code> folder is the same in both: your app and the file it imports.</p>
+</section>
+
+<!-- 8 -->
+<section>
+  <p class="eyebrow">Notebook 6 · Step 1</p>
+  <h2>Log in once</h2>
+  <div class="columns">
+    <div class="col">
+      <ul class="list">
+        <li>A link and a short code appear. Approve in the browser.</li>
+        <li>The login is saved on your computer, not in the notebook.</li>
+        <li><code class="inline">HfApi</code> is the remote control for the Hub.</li>
+      </ul>
+    </div>
+    <div class="col-code">
+<pre class="code">from huggingface_hub import HfApi, login
+
+<span class="hot">login()</span>
+
+api = HfApi()
+user = api.whoami()["name"]</pre>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <p class="body">A token is a password. It never goes into a cell or into your code.</p>
+</section>
+
+<!-- 9 -->
+<section>
+  <p class="eyebrow">Notebook 6 · Steps 4 and 5</p>
+  <h2>Deploying is two calls</h2>
+<pre class="code">api.<span class="hot">create_repo</span>(repo_id, repo_type="space", space_sdk="static", exist_ok=True)
+
+api.<span class="hot">upload_folder</span>(repo_id=repo_id, repo_type="space",
+                  folder_path="space_static",
+                  commit_message="First version of the dashboard")</pre>
+  <div class="spacer"></div>
+  <div class="cards steps">
+    <div class="card"><p class="body"><b>Create</b> once. <code class="inline">exist_ok</code> makes the cell safe to run again.</p></div>
+    <div class="card"><p class="body"><b>Upload</b> every time. Only files that changed are sent.</p></div>
+    <div class="card"><p class="body">Each upload is a <b>commit</b>: a snapshot with a message.</p></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section style="gap:32px">
+  <p class="eyebrow">Notebook 6 · Step 6</p>
+  <h2>Watch it start</h2>
+  <div class="flow" style="align-items:stretch">
+    <div class="card"><h3><code>BUILDING</code></h3><p class="body">The server installs your packages. Docker only.</p></div>
+    <svg class="arrow" style="align-self:center" viewBox="0 0 72 36" aria-hidden="true"><path d="M0 11h44V0l28 18-28 18V25H0z"/></svg>
+    <div class="card"><h3><code>APP_STARTING</code></h3><p class="body">The build is done, the app starts. Docker only.</p></div>
+    <svg class="arrow" style="align-self:center" viewBox="0 0 72 36" aria-hidden="true"><path d="M0 11h44V0l28 18-28 18V25H0z"/></svg>
+    <div class="card"><h3><code>RUNNING</code></h3><p class="body">Your app is online. A static Space gets here at once.</p></div>
+  </div>
+<pre class="code">stage = api.<span class="hot">get_space_runtime</span>(repo_id).stage
+link = api.<span class="hot">space_info</span>(repo_id).host          <span class="dim"># the direct link, without the Hub frame</span></pre>
+  <div class="spacer"></div>
+  <p class="body">A stage with <code class="inline">ERROR</code> in its name means: read the logs.</p>
+</section>
+
+<!-- 11 -->
+<section>
+  <p class="eyebrow">Notebook 6 · Step 7</p>
+  <h2>Update with one cell</h2>
+  <div class="columns" style="gap:56px">
+    <div class="col">
+      <ol class="list">
+        <li>Change <code class="inline">app.py</code></li>
+        <li>Test it locally</li>
+        <li>Run <code class="inline">deploy(...)</code></li>
+      </ol>
+    </div>
+    <div class="col-code" style="width:1080px">
+<pre class="code">def <span class="hot">deploy</span>(message):
+    shutil.copy("app.py", src / "streamlit_app.py")
+    api.upload_folder(..., commit_message=message)
+    wait_until_running()
+
+<span class="hot">deploy</span>("Add my name to the caption")</pre>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <p class="turn"><b>Your turn:</b> sign your dashboard in the caption, deploy it, and find your upload under Files, then History.</p>
+</section>
+
+<!-- 12 -->
+<section>
+  <p class="eyebrow">Notebook 6 · Step 8</p>
+  <h2>Data lives on the Hub too</h2>
+<pre class="code">api.create_repo(data_repo, repo_type=<span class="hot">"dataset"</span>, exist_ok=True)
+api.upload_file(path_or_fileobj=csv, path_in_repo="sales.csv",
+                repo_id=data_repo, repo_type=<span class="hot">"dataset"</span>)
+
+sales = pd.read_csv("<span class="hot">hf://</span>datasets/USER/ice-cream-sales/sales.csv")</pre>
+  <div class="spacer"></div>
+  <div class="cards steps">
+    <div class="card"><p class="body">The same calls. Only <code class="inline">repo_type</code> changes.</p></div>
+    <div class="card"><p class="body">Fresh data every day, without touching the app.</p></div>
+    <div class="card"><p class="body">A model works the same way: upload <code class="inline">model.pkl</code>.</p></div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="tint" style="gap:32px">
+  <p class="eyebrow">Notebook 6 · Step 9</p>
+  <h2>A second free home: Streamlit Community Cloud</h2>
+  <div class="spacer"></div>
+  <div class="flow" style="align-items:stretch">
+    <div class="card"><p class="number">1</p><h3>A folder</h3><p class="body"><code class="inline">streamlit_app.py</code>, <code class="inline">fake_data.py</code> and <code class="inline">requirements.txt</code>.</p></div>
+    <svg class="arrow" style="align-self:center" viewBox="0 0 72 36" aria-hidden="true"><path d="M0 11h44V0l28 18-28 18V25H0z"/></svg>
+    <div class="card"><p class="number">2</p><h3>A GitHub repository</h3><p class="body">Upload the files in the browser, or use <code class="inline">git push</code>.</p></div>
+    <svg class="arrow" style="align-self:center" viewBox="0 0 72 36" aria-hidden="true"><path d="M0 11h44V0l28 18-28 18V25H0z"/></svg>
+    <div class="card"><p class="number">3</p><h3>share.streamlit.io</h3><p class="body">Create app, then pick the repository, the branch and the file.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <p class="body">After that, every change on GitHub updates the app by itself.</p>
+</section>
+
+<!-- 14 -->
+<section>
+  <p class="eyebrow">Notebook 6 · Step 9</p>
+  <h2>Which home for which app?</h2>
+  <div class="spacer"></div>
+  <div class="cards">
+    <div class="card"><h3>Static Space</h3><p class="body">A quick public demo. Small data, no passwords, nothing to keep running.</p></div>
+    <div class="card"><h3>Community Cloud</h3><p class="body">The app needs a server: a password, a large package, or a fast first visit.</p></div>
+    <div class="card"><h3>Docker Space</h3><p class="body">The app belongs next to your models and data on the Hub. Needs PRO.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <p class="body">The same <code class="inline">app.py</code> runs in all three.</p>
+</section>
+
+<!-- 15 -->
+<section class="tint">
+  <p class="eyebrow">Good to know</p>
+  <h2>What is public, what is secret</h2>
+  <div class="spacer"></div>
+  <div class="cards">
+    <div class="card"><h3>A public Space</h3><p class="body">Code, data and history are visible to everyone. Add <code class="inline">private=True</code> to keep it to yourself.</p></div>
+    <div class="card"><h3>A static Space</h3><p class="body">Cannot keep a secret. The browser downloads every file.</p></div>
+    <div class="card"><h3>A server</h3><p class="body">Docker Spaces and Community Cloud keep secrets in their settings, away from your code.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <p class="body">Never upload passwords, API keys or private data in a file.</p>
+</section>
+
+<!-- 16 -->
+<section>
+  <p class="eyebrow">Help</p>
+  <h2>If something goes wrong</h2>
+  <table>
+    <tr><th style="width:44%">What you see</th><th>Fix</th></tr>
+    <tr><td><code>401</code> or <code>403</code> when you upload</td><td>Log in again: <code>login(skip_if_logged_in=False)</code></td></tr>
+    <tr><td>An error about a paid plan or PRO</td><td>Set <code>SDK = "static"</code> and run from Step 2</td></tr>
+    <tr><td>Static: the loading screen never ends</td><td>Press <code>F12</code> and read the red lines in the Console</td></tr>
+    <tr><td>Static: <code>No module named ...</code></td><td>Add the package to <code>requirements</code> in <code>index.html</code></td></tr>
+    <tr><td>Docker: <code>BUILD_ERROR</code></td><td>Read the logs: <code>hf spaces logs USER/NAME --build</code></td></tr>
+    <tr><td>Community Cloud: an error page</td><td>Click Manage app, bottom right, and read the logs</td></tr>
+    <tr><td>The page shows the old version</td><td>Reload with <code>Ctrl + F5</code></td></tr>
+  </table>
+</section>
+
+<!-- 17 -->
+<section class="accent">
+  <p class="eyebrow">Wrap-up</p>
+  <h2>Three things to remember</h2>
+  <div class="spacer"></div>
+  <div class="rule-row"><p class="number">1</p><p class="rule-text">Deploying means sending files: to the Hub with Python, to Community Cloud through GitHub.</p></div>
+  <div class="rule-row"><p class="number">2</p><p class="rule-text">Deploying is <code>create_repo</code> once and <code>upload_folder</code> every time.</p></div>
+  <div class="rule-row"><p class="number">3</p><p class="rule-text">Tokens and passwords never go into code.</p></div>
+  <div class="spacer"></div>
+</section>
+
+<!-- 18 -->
+<section class="dark cover">
+  <p class="eyebrow">Wrap-up</p>
+  <h2>Where to go next</h2>
+  <ul class="list" style="width:1620px">
+    <li>The same from a terminal: <code>hf upload USER/NAME space_static . --repo-type space</code></li>
+    <li>A Space is a git repository: <code>git clone</code>, then <code>git push</code></li>
+    <li>Share a trained model: <code>api.upload_file(...)</code> into a model repository</li>
+    <li>Read Hub data in a notebook: <code>pd.read_csv("hf://datasets/...")</code></li>
+  </ul>
+  <div class="spacer"></div>
+  <p class="body">Documentation: huggingface.co/docs/huggingface_hub · huggingface.co/docs/hub/spaces · docs.streamlit.io/deploy<br>The calls from today: <code>cheatsheet.md</code>, section Deploy from code</p>
+</section>
+
+<p class="hint">← → or click to move · F for full screen · Ctrl+P to save as PDF</p>
+
+<script>
+  const slides = [...document.querySelectorAll('section')];
+  slides.forEach((s, i) => {
+    if (i === 0) return;
+    const n = document.createElement('span');
+    n.className = 'page';
+    n.textContent = i + 1;
+    s.appendChild(n);
+  });
+  let current = 0;
+  function fit() {
+    const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+    document.documentElement.style.setProperty('--scale', scale);
+  }
+  function show(i) {
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('active', k === current));
+    history.replaceState(null, '', '#' + (current + 1));
+  }
+  addEventListener('resize', fit);
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) show(current + 1);
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) show(current - 1);
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key.toLowerCase() === 'f') {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    }
+  });
+  addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    show(current + (e.clientX < innerWidth * 0.3 ? -1 : 1));
+  });
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

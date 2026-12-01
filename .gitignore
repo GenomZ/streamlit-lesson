@@ -12,6 +12,11 @@ __pycache__/
 # Streamlit secrets (never commit)
 .streamlit/secrets.toml
 
+# Folders that notebook 6 builds for upload
+space_static/
+space_docker/
+streamlit_cloud/
+
 # OS / editor
 .DS_Store
 Thumbs.db
