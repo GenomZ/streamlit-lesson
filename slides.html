@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streamlit for Data Scientists</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  /* Palette: navy #14203A, paper #FAF7F2, sand #F1ECE3, accent #C2410C, accent on dark #FFB37A */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0B1222; overflow: hidden; }
+  body { font-family: 'Inter', Arial, sans-serif; color: #14203A; }
+
+  /* Each slide is a fixed 1920 x 1080 canvas, scaled to fit the window. */
+  section {
+    position: absolute; left: 50%; top: 50%;
+    width: 1920px; height: 1080px;
+    transform: translate(-50%, -50%) scale(var(--scale, 1));
+    padding: 128px 128px 160px;
+    display: none; flex-direction: column; gap: 40px;
+    background: #FAF7F2; overflow: hidden;
+  }
+  section.active { display: flex; }
+  .tint { background: #F1ECE3; }
+  .dark { background: #14203A; color: #F4F1EA; }
+  .accent { background: #C2410C; color: #FFF8F0; }
+  .cover { padding: 128px; }
+
+  .page { position: absolute; right: 128px; bottom: 64px; font-size: 24px; color: #6B7280; }
+  .dark .page { color: #C3CBDD; }
+  .accent .page { color: #FFF8F0; }
+
+  h1, h2, h3 { font-family: 'Space Grotesk', Arial, sans-serif; }
+  h1 { font-size: 112px; font-weight: 700; line-height: 1.05; letter-spacing: -2px; }
+  h2 { font-size: 64px; font-weight: 600; line-height: 1.1; letter-spacing: -1px; }
+  h3 { font-size: 44px; font-weight: 600; line-height: 1.15; }
+  .eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #C2410C; }
+  .dark .eyebrow { color: #FFB37A; }
+  .accent .eyebrow { color: #FFF8F0; }
+  .lead { font-size: 44px; line-height: 1.25; }
+  .body { font-size: 32px; line-height: 1.4; color: #4A5263; }
+  .dark .body { color: #C3CBDD; }
+  .small { font-size: 24px; line-height: 1.4; color: #4A5263; }
+  .dark .small { color: #C3CBDD; }
+  .spacer { flex: 1; }
+  a { color: inherit; }
+
+  .list { font-size: 32px; line-height: 1.35; color: #4A5263; padding-left: 36px; }
+  .list li { margin-bottom: 20px; }
+  .dark .list { color: #C3CBDD; }
+
+  .cards { display: flex; gap: 32px; }
+  .card {
+    flex: 1 1 0; min-width: 0; background: #FFFDF9; border: 1px solid #E2DBCF; border-radius: 16px;
+    padding: 40px; display: flex; flex-direction: column; gap: 20px;
+  }
+  .steps .card { padding: 32px; }
+  .steps .wide { flex-grow: 1.3; }
+  .number { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 64px; font-weight: 700; line-height: 1; color: #C2410C; }
+  .accent .number { color: #FFF8F0; }
+
+  pre, code { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+  pre.code {
+    background: #0F1830; color: #E8ECF5; border-radius: 16px; padding: 36px 40px;
+    font-size: 28px; line-height: 1.6; white-space: pre;
+  }
+  .dim { color: #8FA0C2; }
+  .hot { color: #FFB37A; }
+  code.inline { font-size: 0.9em; background: #ECE5D8; border-radius: 8px; padding: 2px 10px; color: #14203A; }
+
+  .columns { display: flex; gap: 64px; }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+  .col-code { width: 900px; display: flex; flex-direction: column; gap: 28px; }
+  .flow { display: flex; gap: 24px; align-items: center; }
+  .arrow { width: 72px; height: 36px; flex: none; fill: #C2410C; }
+  .shot { width: 1040px; height: 585px; border: 1px solid #E2DBCF; border-radius: 12px; background: #fff; display: block; }
+  .rule-row { display: flex; gap: 40px; align-items: baseline; }
+  .rule-text { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 44px; font-weight: 600; line-height: 1.2; }
+  .turn { font-size: 32px; line-height: 1.4; color: #14203A; }
+  .turn b { color: #C2410C; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 28px; }
+  th, td { text-align: left; padding: 13px 20px; border-bottom: 1px solid #E2DBCF; }
+  th { background: #F1ECE3; font-weight: 600; }
+  tr.break td { background: #F1ECE3; color: #4A5263; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .hint { position: fixed; left: 16px; bottom: 12px; font: 14px Arial, sans-serif; color: #7E8AA5; }
+
+  @media print {
+    @page { size: 1920px 1080px; margin: 0; }
+    html, body { height: auto; overflow: visible; background: none; }
+    section { position: relative; left: 0; top: 0; transform: none; display: flex; page-break-after: always; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="dark cover">
+  <p class="eyebrow">Coding bootcamp · 3-hour workshop</p>
+  <div class="spacer"></div>
+  <h1>Streamlit for<br>Data Scientists</h1>
+  <p class="lead">From a Python script to an interactive dashboard</p>
+  <p class="body">5 notebooks · 1 dashboard · online by the end of the session</p>
+</section>
+
+<!-- 2 -->
+<section>
+  <p class="eyebrow">Overview</p>
+  <h2>Plan for today</h2>
+  <table>
+    <tr><th style="width:16%">Start</th><th>Block</th><th class="num" style="width:18%">Minutes</th></tr>
+    <tr><td>0:00</td><td>Introduction, live demo and setup check</td><td class="num">30</td></tr>
+    <tr><td>0:30</td><td>Notebook 1 · First app</td><td class="num">25</td></tr>
+    <tr><td>0:55</td><td>Notebook 2 · Widgets</td><td class="num">30</td></tr>
+    <tr class="break"><td>1:25</td><td>Break</td><td class="num">10</td></tr>
+    <tr><td>1:35</td><td>Notebook 3 · Charts and layout</td><td class="num">35</td></tr>
+    <tr><td>2:10</td><td>Notebook 4 · Model predictions and caching</td><td class="num">25</td></tr>
+    <tr><td>2:35</td><td>Notebook 5 · Share your app, and wrap-up</td><td class="num">25</td></tr>
+  </table>
+</section>
+
+<!-- 3 -->
+<section>
+  <p class="eyebrow">Introduction</p>
+  <h2>What Streamlit is</h2>
+  <p class="lead" style="width:1400px">A Python library that turns a plain script into a web app you can click on.</p>
+  <div class="spacer"></div>
+  <div class="cards">
+    <div class="card"><h3>Only Python</h3><p class="body">No HTML, no CSS, no JavaScript.</p></div>
+    <div class="card"><h3>Free</h3><p class="body">Open source. Install it with <code class="inline">pip</code>.</p></div>
+    <div class="card"><h3>One command</h3><p class="body"><code class="inline">streamlit run app.py</code></p></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="tint">
+  <p class="eyebrow">Introduction</p>
+  <h2>Why data scientists use it</h2>
+  <div class="spacer"></div>
+  <div class="cards">
+    <div class="card"><h3>Share results</h3><p class="body">Send a link to a live page instead of screenshots and static slides.</p></div>
+    <div class="card"><h3>Let people explore</h3><p class="body">Filters and sliders answer the follow-up questions before anyone asks you.</p></div>
+    <div class="card"><h3>Demo a model</h3><p class="body">Colleagues change the inputs and see the prediction themselves.</p></div>
+  </div>
+  <div class="spacer"></div>
+</section>
+
+<!-- 5 -->
+<section>
+  <p class="eyebrow">Introduction</p>
+  <h2>What you build today</h2>
+  <div class="columns" style="gap:56px">
+    <img class="shot" src="images/dashboard.png" alt="The finished dashboard: filters in a sidebar, four key numbers, tabs, and a line chart of daily ice cream sales for three shops">
+    <div class="col">
+      <ul class="list">
+        <li>Filters in a sidebar</li>
+        <li>Key numbers at the top</li>
+        <li>Interactive charts of sales trends</li>
+        <li>A model forecast with its uncertainty</li>
+        <li>A what-if tool</li>
+      </ul>
+      <div class="spacer"></div>
+      <p class="small">The data and the model are artificial. Live demo:<br><code class="inline">streamlit run example_app.py</code></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section>
+  <p class="eyebrow">Concept</p>
+  <h2>How a Streamlit app runs</h2>
+  <div class="spacer"></div>
+  <div class="flow">
+    <div class="card"><p class="number">1</p><h3>Someone changes a widget</h3><p class="body">A slider, a dropdown, a toggle.</p></div>
+    <svg class="arrow" viewBox="0 0 72 36" aria-hidden="true"><path d="M0 11h44V0l28 18-28 18V25H0z"/></svg>
+    <div class="card"><p class="number">2</p><h3>Your whole script runs again</h3><p class="body">From the first line to the last.</p></div>
+    <svg class="arrow" viewBox="0 0 72 36" aria-hidden="true"><path d="M0 11h44V0l28 18-28 18V25H0z"/></svg>
+    <div class="card"><p class="number">3</p><h3>The page shows the new result</h3><p class="body">Only what changed is redrawn.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <p class="body">There is nothing else to learn about how it works. No callbacks, no page routing.</p>
+</section>
+
+<!-- 7 -->
+<section class="tint" style="gap:32px">
+  <p class="eyebrow">Concept</p>
+  <h2>How we work today</h2>
+  <div class="spacer"></div>
+  <div class="flow" style="align-items:stretch">
+    <div class="card"><p class="number">1</p><h3>Notebook</h3><pre class="code">%%writefile app.py</pre><p class="body">Running a cell saves it as the app file.</p></div>
+    <svg class="arrow" style="align-self:center" viewBox="0 0 72 36" aria-hidden="true"><path d="M0 11h44V0l28 18-28 18V25H0z"/></svg>
+    <div class="card"><p class="number">2</p><h3>Terminal</h3><pre class="code">streamlit run app.py</pre><p class="body">Start it once. Leave it running.</p></div>
+    <svg class="arrow" style="align-self:center" viewBox="0 0 72 36" aria-hidden="true"><path d="M0 11h44V0l28 18-28 18V25H0z"/></svg>
+    <div class="card"><p class="number">3</p><h3>Browser</h3><pre class="code">localhost:8501</pre><p class="body">Refreshes by itself after every save.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <p class="body">Put the notebook and the browser side by side.</p>
+</section>
+
+<!-- 8 -->
+<section>
+  <p class="eyebrow">Concept</p>
+  <h2>Five building blocks</h2>
+  <table>
+    <tr><th style="width:18%">You want to</th><th>You use</th><th style="width:18%">Notebook</th></tr>
+    <tr><td><b>Show</b></td><td><code>st.title · st.write · st.dataframe · st.metric</code></td><td>1</td></tr>
+    <tr><td><b>Ask</b></td><td><code>st.selectbox · st.multiselect · st.slider · st.toggle</code></td><td>2</td></tr>
+    <tr><td><b>Plot</b></td><td><code>st.line_chart · px.line + st.plotly_chart</code></td><td>3</td></tr>
+    <tr><td><b>Arrange</b></td><td><code>st.sidebar · st.columns · st.tabs · st.expander</code></td><td>3 and 4</td></tr>
+    <tr><td><b>Speed up</b></td><td><code>@st.cache_data</code></td><td>4</td></tr>
+  </table>
+  <div class="spacer"></div>
+  <p class="body">Streamlit has many more functions. These cover most dashboards.</p>
+</section>
+
+<!-- 9 -->
+<section>
+  <p class="eyebrow">Notebook 1 · 25 minutes</p>
+  <h2>First app</h2>
+  <div class="columns">
+    <div class="col">
+      <ul class="list">
+        <li>Start an app and see it in the browser</li>
+        <li>Put text, a table and key numbers on the page</li>
+        <li>See the script run from top to bottom</li>
+      </ul>
+    </div>
+    <div class="col-code">
+<pre class="code">import streamlit as st
+
+st.title("Ice Cream Sales")
+st.dataframe(sales)
+st.metric("Scoops sold", total)</pre>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <p class="turn"><b>Your turn:</b> add a section for the Beach shop only.</p>
+</section>
+
+<!-- 10 -->
+<section>
+  <p class="eyebrow">Notebook 2 · 30 minutes</p>
+  <h2>Widgets</h2>
+  <div class="columns">
+    <div class="col">
+      <ul class="list">
+        <li>Add a dropdown, a multi-select, a slider and a toggle</li>
+        <li>Filter the data with what the user picked</li>
+        <li>Stop early when there is nothing to show</li>
+      </ul>
+    </div>
+    <div class="col-code">
+<pre class="code"><span class="hot">shop</span> = st.selectbox("Shop", SHOPS)
+
+filtered = sales[sales["shop"] == <span class="hot">shop</span>]
+st.dataframe(filtered)</pre>
+      <p class="body">A widget returns a value. Keep it in a variable.</p>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <p class="turn"><b>Your turn:</b> add a minimum-temperature slider and count the warm days.</p>
+</section>
+
+<!-- 11 -->
+<section>
+  <p class="eyebrow">Notebook 3 · 35 minutes</p>
+  <h2>Charts and layout</h2>
+  <div class="columns">
+    <div class="col">
+      <ul class="list">
+        <li>Draw a chart in one line</li>
+        <li>Make it interactive with Plotly</li>
+        <li>Arrange the page with a sidebar, columns and tabs</li>
+      </ul>
+    </div>
+    <div class="col-code">
+<pre class="code">fig = px.line(filtered, x="date",
+              y="sales", color="shop")
+st.plotly_chart(fig)
+
+shops = st.<span class="hot">sidebar</span>.multiselect(...)
+col1, col2 = st.<span class="hot">columns</span>(2)
+tab1, tab2 = st.<span class="hot">tabs</span>(["Trends", "Data"])</pre>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <p class="turn"><b>Your turn:</b> add a chart that compares weekdays with weekends.</p>
+</section>
+
+<!-- 12 -->
+<section>
+  <p class="eyebrow">Notebook 4 · 25 minutes</p>
+  <h2>Model predictions and caching</h2>
+  <div class="columns">
+    <div class="col">
+      <ul class="list">
+        <li>Show a forecast with an uncertainty band</li>
+        <li>Build a what-if tool around a model</li>
+        <li>Keep the app fast with caching</li>
+      </ul>
+    </div>
+    <div class="col-code">
+<pre class="code">temp = st.slider("Temperature", 0, 35, 22)
+prediction = predict_sales(temp)
+st.metric("Predicted scoops", prediction)
+
+<span class="hot">@st.cache_data</span>
+def get_sales():
+    return load_sales()</pre>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <p class="turn"><b>Your turn:</b> add a price input and show the predicted revenue.</p>
+</section>
+
+<!-- 13 -->
+<section>
+  <p class="eyebrow">Notebook 5 · 20 minutes</p>
+  <h2>Share your app</h2>
+  <div class="cards steps">
+    <div class="card"><p class="number">1</p><p class="body">Create a Space on Hugging Face: Docker, Streamlit template.</p></div>
+    <div class="card"><p class="number">2</p><p class="body">Add <code class="inline">plotly</code> to <code class="inline">requirements.txt</code>.</p></div>
+    <div class="card"><p class="number">3</p><p class="body">Upload <code class="inline">fake_data.py</code> into the <code class="inline">src</code> folder.</p></div>
+    <div class="card wide"><p class="number">4</p><p class="body">Paste your <code class="inline">app.py</code> into <code class="inline">src/streamlit_app.py</code>.</p></div>
+  </div>
+  <div class="spacer"></div>
+  <p class="body">Quick alternative for the classroom: the <b>Network URL</b> in your terminal works for everyone on the same Wi-Fi.</p>
+  <p class="turn"><b>Your turn:</b> post your public link in the class chat.</p>
+</section>
+
+<!-- 14 -->
+<section class="accent">
+  <p class="eyebrow">Wrap-up</p>
+  <h2>Three things to remember</h2>
+  <div class="spacer"></div>
+  <div class="rule-row"><p class="number">1</p><p class="rule-text">The script runs from top to bottom on every interaction.</p></div>
+  <div class="rule-row"><p class="number">2</p><p class="rule-text">A widget returns a value. Use it like any variable.</p></div>
+  <div class="rule-row"><p class="number">3</p><p class="rule-text">Put anything slow in a function with <code>@st.cache_data</code>.</p></div>
+  <div class="spacer"></div>
+</section>
+
+<!-- 15 -->
+<section class="dark cover">
+  <p class="eyebrow">Wrap-up</p>
+  <h2>Where to go next</h2>
+  <ul class="list" style="width:1300px">
+    <li>Your own data: <code>pd.read_csv(...)</code> inside a cached function</li>
+    <li>A real model: load it once with <code>@st.cache_resource</code></li>
+    <li>Files from the user: <code>st.file_uploader</code></li>
+    <li>Memory between reruns: <code>st.session_state</code></li>
+  </ul>
+  <div class="spacer"></div>
+  <p class="body">Documentation and examples: docs.streamlit.io · streamlit.io/gallery<br>Your reference for the first project: <code>cheatsheet.md</code></p>
+</section>
+
+<p class="hint">← → or click to move · F for full screen · Ctrl+P to save as PDF</p>
+
+<script>
+  const slides = [...document.querySelectorAll('section')];
+  slides.forEach((s, i) => {
+    if (i === 0) return;
+    const n = document.createElement('span');
+    n.className = 'page';
+    n.textContent = i + 1;
+    s.appendChild(n);
+  });
+  let current = 0;
+  function fit() {
+    const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+    document.documentElement.style.setProperty('--scale', scale);
+  }
+  function show(i) {
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('active', k === current));
+    history.replaceState(null, '', '#' + (current + 1));
+  }
+  addEventListener('resize', fit);
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) show(current + 1);
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) show(current - 1);
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key.toLowerCase() === 'f') {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    }
+  });
+  addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    show(current + (e.clientX < innerWidth * 0.3 ? -1 : 1));
+  });
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Rerun the app automatically every time app.py is saved,
+# so the browser always shows the latest notebook cell you ran.
+[server]
+runOnSave = true
+
+# Do not ask for an email address the first time Streamlit starts.
+[browser]
+gatherUsageStats = false
