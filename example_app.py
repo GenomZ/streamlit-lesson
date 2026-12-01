@@ -44,15 +44,15 @@ forecast = get_forecast()
 # ---------- Sidebar: filters ----------
 st.sidebar.header("Filters")
 shops = st.sidebar.multiselect("Shops", SHOPS, default=SHOPS)
-first_day = sales["date"].min().date()
-last_day = sales["date"].max().date()
+first_day = sales["date"].min().to_pydatetime()
+last_day = sales["date"].max().to_pydatetime()
 start, end = st.sidebar.slider(
     "Dates", min_value=first_day, max_value=last_day, value=(first_day, last_day), format="D MMM"
 )
 smooth = st.sidebar.toggle("Smooth lines (7-day average)", value=True)
 
 filtered = sales[
-    sales["shop"].isin(shops) & (sales["date"] >= str(start)) & (sales["date"] <= str(end))
+    sales["shop"].isin(shops) & (sales["date"] >= start) & (sales["date"] <= end)
 ]
 
 # ---------- Title ----------
